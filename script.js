@@ -83,8 +83,7 @@ const observerOptions = {
 const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
         if (entry.isIntersecting) {
-            entry.target.style.opacity = '1';
-            entry.target.style.transform = 'translateY(0)';
+            entry.target.classList.add('visible');
         }
     });
 }, observerOptions);
@@ -92,36 +91,28 @@ const observer = new IntersectionObserver((entries) => {
 // Observe all sections for fade-in animation
 const sections = document.querySelectorAll('section');
 sections.forEach(section => {
-    section.style.opacity = '0';
-    section.style.transform = 'translateY(30px)';
-    section.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+    section.classList.add('fade-in-element');
     observer.observe(section);
 });
 
-// Observe service cards
+// Observe service cards with stagger
 const serviceCards = document.querySelectorAll('.service-card');
 serviceCards.forEach((card, index) => {
-    card.style.opacity = '0';
-    card.style.transform = 'translateY(30px)';
-    card.style.transition = `opacity 0.6s ease-out ${index * 0.1}s, transform 0.6s ease-out ${index * 0.1}s`;
+    card.classList.add('fade-in-element', `fade-in-stagger-${Math.min(index + 1, 6)}`);
     observer.observe(card);
 });
 
-// Observe portfolio items
+// Observe portfolio items with stagger
 const portfolioItems = document.querySelectorAll('.portfolio-item');
 portfolioItems.forEach((item, index) => {
-    item.style.opacity = '0';
-    item.style.transform = 'translateY(30px)';
-    item.style.transition = `opacity 0.6s ease-out ${index * 0.1}s, transform 0.6s ease-out ${index * 0.1}s`;
+    item.classList.add('fade-in-element', `fade-in-stagger-${Math.min(index + 1, 6)}`);
     observer.observe(item);
 });
 
-// Observe testimonial cards
+// Observe testimonial cards with stagger
 const testimonialCards = document.querySelectorAll('.testimonial-card');
 testimonialCards.forEach((card, index) => {
-    card.style.opacity = '0';
-    card.style.transform = 'translateY(30px)';
-    card.style.transition = `opacity 0.6s ease-out ${index * 0.1}s, transform 0.6s ease-out ${index * 0.1}s`;
+    card.classList.add('fade-in-element', `fade-in-stagger-${Math.min(index + 1, 6)}`);
     observer.observe(card);
 });
 
@@ -196,14 +187,17 @@ const formInputs = contactForm.querySelectorAll('input, select, textarea');
 formInputs.forEach(input => {
     input.addEventListener('blur', () => {
         if (input.hasAttribute('required') && !input.value.trim()) {
-            input.style.borderColor = 'var(--color-error)';
+            input.classList.add('form-input-error');
+            input.classList.remove('form-input-valid', 'form-input-focus');
         } else {
-            input.style.borderColor = 'var(--color-border)';
+            input.classList.add('form-input-valid');
+            input.classList.remove('form-input-error', 'form-input-focus');
         }
     });
     
     input.addEventListener('focus', () => {
-        input.style.borderColor = 'var(--color-primary)';
+        input.classList.add('form-input-focus');
+        input.classList.remove('form-input-error', 'form-input-valid');
     });
 });
 
@@ -212,7 +206,8 @@ const emailInput = document.getElementById('email');
 emailInput.addEventListener('blur', () => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (emailInput.value && !emailRegex.test(emailInput.value)) {
-        emailInput.style.borderColor = 'var(--color-error)';
+        emailInput.classList.add('form-input-error');
+        emailInput.classList.remove('form-input-valid');
     }
 });
 
@@ -283,7 +278,7 @@ const updateActiveLink = () => {
 window.addEventListener('scroll', updateActiveLink);
 
 // ===========================
-// Parallax Effect for Hero Orbs
+// Parallax Effect for Hero Orbs (using CSS variables)
 // ===========================
 const orbs = document.querySelectorAll('.gradient-orb');
 
@@ -292,7 +287,8 @@ window.addEventListener('scroll', () => {
     
     orbs.forEach((orb, index) => {
         const speed = 0.5 + (index * 0.1);
-        orb.style.transform = `translateY(${scrolled * speed}px)`;
+        const translateY = scrolled * speed;
+        orb.style.setProperty('--parallax-y', `${translateY}px`);
     });
 });
 
@@ -300,9 +296,9 @@ window.addEventListener('scroll', () => {
 // Initialize
 // ===========================
 document.addEventListener('DOMContentLoaded', () => {
-    // Add initial animations
+    // Add loaded class for page fade-in
     setTimeout(() => {
-        document.body.style.opacity = '1';
+        document.body.classList.add('loaded');
     }, 100);
     
     // Log welcome message
